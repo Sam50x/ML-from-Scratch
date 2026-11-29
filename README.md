@@ -18,7 +18,7 @@ Core machine learning algorithms implemented from scratch with NumPy and compare
 | 10 | [K-Means](./10%20-%20KMeans)               | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
 | 11 | [DBSCAN](./11%20-%20DBSCAN)                | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
 | 12 | [Gaussian Mixture Model (GMM)](./12%20-%20GMM) | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
-| 13 | Projects                                   | Planned | One end-to-end project for each task: classification, regression, and clustering, each with its own stacked ensemble |
+| 13 | Projects                                   | In progress | DemandIQ (regression), RetainIQ (classification), SegmentIQ (clustering), each with its own stacked ensemble |
 
 All models share one interface: hyperparameters go in the constructor, and `fit(X, y)` / `predict(X)` (or `transform(X)` for PCA) take only the data. The unsupervised models (PCA, K-Means, and DBSCAN) call `fit(X)` without labels.
 
@@ -57,7 +57,7 @@ Synthetic data (10 samples): MSE 0.3750 with the normal equation and 0.3759 with
 
 [`my_logistic_regression.py`](./02%20-%20Logistic%20Regression/my_logistic_regression.py) · [`notebook.ipynb`](./02%20-%20Logistic%20Regression/notebook.ipynb)
 
-Binary classifier trained with gradient descent on the log loss, with no regularization (`epochs=1000`, `learning_rate=0.1`). It also provides `predict_proba`.
+Binary classifier trained with gradient descent on the log loss, with no regularization (`epochs=1000`, `learning_rate=0.1`, `threshold=0.5`). It also provides `predict_proba`.
 
 ```python
 from my_logistic_regression import Logistic_Regression
@@ -371,6 +371,9 @@ Colab may need `!pip install -U numpy` and a runtime restart, because the code n
 | K-Means | [`10 - KMeans/notebook.ipynb`](./10%20-%20KMeans/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/10%20-%20KMeans/notebook.ipynb) |
 | DBSCAN | [`11 - DBSCAN/notebook.ipynb`](./11%20-%20DBSCAN/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/11%20-%20DBSCAN/notebook.ipynb) |
 | GMM | [`12 - GMM/notebook.ipynb`](./12%20-%20GMM/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/12%20-%20GMM/notebook.ipynb) |
+| DemandIQ (regression) | [`Projects/01 - DemandIQ/notebook.ipynb`](./Projects/01%20-%20DemandIQ/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/01%20-%20DemandIQ/notebook.ipynb) |
+| RetainIQ (classification) | [`Projects/02 - RetainIQ/notebook.ipynb`](./Projects/02%20-%20RetainIQ/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/02%20-%20RetainIQ/notebook.ipynb) |
+| SegmentIQ (clustering) | [`Projects/03 - SegmentIQ/notebook.ipynb`](./Projects/03%20-%20SegmentIQ/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/03%20-%20SegmentIQ/notebook.ipynb) |
 
 ## Repo structure
 
