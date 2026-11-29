@@ -338,7 +338,7 @@ labels = model.fit_predict(X)
 
 | Model | Silhouette (train) | Kaggle score (adjusted Rand index) |
 |-------|--------------------|-------------------------------------|
-| Mine | 0.17856 | 0.56079 |
+| Mine | 0.1790 | 0.55733 |
 | scikit-learn `GaussianMixture` (random init, matched) | 0.10932 | 0.27206 |
 
 Both are given the same random initialization style (`init_params='random'` on the scikit-learn side) rather than scikit-learn's usual k-means-seeded start, so this is a fair comparison of the EM updates themselves, and mine comes out ahead on both metrics. With that initialization, neither implementation reliably finds the true clusters on arbitrary data: across 20 synthetic datasets, mine recovered the true clusters 8 times and scikit-learn 9, so a few reruns with different `random_state` values are worth trying before trusting a single fit.
