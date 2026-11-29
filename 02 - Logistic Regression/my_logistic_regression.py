@@ -1,11 +1,12 @@
 import numpy as np
 
 class Logistic_Regression:
-    def __init__(self, epochs=1000, learning_rate=0.1, random_state=42):
+    def __init__(self, epochs=1000, learning_rate=0.1, threshold=0.5, random_state=42):
         self.is_fitted = False
 
         self.epochs = epochs
         self.learning_rate = learning_rate
+        self.threshold = threshold
         self.random_state = random_state
 
         self.bias_ = None
@@ -42,12 +43,12 @@ class Logistic_Regression:
 
         return proba
 
-    def predict(self, X, threshold=0.5):
+    def predict(self, X):
         if not self.is_fitted:
             raise ValueError('Model is not fitted')
 
         proba = self.predict_proba(X)
-        y_pred = np.where(proba >= threshold, 1, 0)
+        y_pred = np.where(proba >= self.threshold, 1, 0)
 
         return y_pred
 
