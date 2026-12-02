@@ -6,11 +6,12 @@ sys.path.append('../06 - Decision Tree')
 from my_decision_tree_regressor import Decision_Tree_Regressor
 
 class Gradient_Boosting_Classifier:
-    def __init__(self, max_depth=4, n_estimators=50, learning_rate=0.1):
+    def __init__(self, max_depth=4, n_estimators=50, learning_rate=0.1, frac_features=1.0):
         self.is_fitted = False
         self.max_depth = max_depth
         self.n_estimators = n_estimators
         self.learning_rate = learning_rate
+        self.frac_features = frac_features
 
     def fit(self, X, y):
         class_counts = np.unique_counts(y)
@@ -22,8 +23,8 @@ class Gradient_Boosting_Classifier:
         current_proba = self.__calculate_proba(current_raw)
         current_residuals = y - current_proba
 
-        for i in range(self.n_estimators):
-            tree = Decision_Tree_Regressor(max_depth=self.max_depth)
+        for _ in range(self.n_estimators):
+            tree = Decision_Tree_Regressor(max_depth=self.max_depth, frac_features=self.frac_features)
             tree.fit(X, current_residuals)
             tree_pred = tree.predict(X)
 
