@@ -18,7 +18,7 @@ Core machine learning algorithms implemented from scratch with NumPy and compare
 | 10 | [K-Means](./10%20-%20KMeans)               | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
 | 11 | [DBSCAN](./11%20-%20DBSCAN)                | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
 | 12 | [Gaussian Mixture Model (GMM)](./12%20-%20GMM) | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
-| 13 | Projects                                   | In progress | DemandIQ (regression), RetainIQ (classification), SegmentIQ (clustering), each with its own stacked ensemble |
+| 13 | Projects                                   | In progress | DemandIQ (regression, done), RetainIQ (classification), SegmentIQ (clustering), each with its own stacked ensemble |
 
 All models share one interface: hyperparameters go in the constructor, and `fit(X, y)` / `predict(X)` (or `transform(X)` for PCA) take only the data. The unsupervised models (PCA, K-Means, and DBSCAN) call `fit(X)` without labels.
 
@@ -343,6 +343,28 @@ labels = model.fit_predict(X)
 
 Both are given the same random initialization style (`init_params='random'` on the scikit-learn side) rather than scikit-learn's usual k-means-seeded start, so this is a fair comparison of the EM updates themselves, and mine comes out ahead on both metrics. With that initialization, neither implementation reliably finds the true clusters on arbitrary data: across 20 synthetic datasets, mine recovered the true clusters 8 times and scikit-learn 9, so a few reruns with different `random_state` values are worth trying before trusting a single fit.
 
+## Projects
+
+Three end-to-end projects, one per task, each importing models from the folders above by path. [`RetainIQ`](./Projects/02%20-%20RetainIQ) (classification) and [`SegmentIQ`](./Projects/03%20-%20SegmentIQ) (clustering) are started but empty so far.
+
+### 01 - DemandIQ (regression)
+
+[`data_preparation.ipynb`](./Projects/01%20-%20DemandIQ/data_preparation.ipynb) · [`model_training.ipynb`](./Projects/01%20-%20DemandIQ/model_training.ipynb)
+
+Hourly bike-share demand ([UCI Bike Sharing Dataset](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset)), modeled as two separate autoregressive targets, `casual` and `registered` riders, since they follow different weekly patterns and `cnt = casual + registered` always holds. Missing hours are filled, lag features (1-48 hours) are added and scaled, and categorical columns are one-hot encoded. A chronological 70/18/12 train/val/test split is used throughout, with `TimeSeriesSplit` for cross-validation during grid search.
+
+A shared `MultiVariate` wrapper fits one model per target so any regressor from this repo can be dropped in and compared the same way. Linear regression, the decision tree, the random forest, and gradient boosting were all grid-searched; the best decision tree depth combined with more estimators in the random forest beat everything else:
+
+| Model | Validation MSE |
+|-------|-----------------|
+| Linear Regression (gradient descent, grid-searched) | 1,034,657 |
+| Random Forest (grid search best) | 16,423 |
+| Gradient Boosting (grid search best) | 27,897 |
+| Decision Tree (grid search best, `max_depth=3`) | 14,425 |
+| **Random Forest, tuned further** (`max_depth=3`, `n_estimators=10`, `frac_features=0.4`, `frac_instances=0.4`) | **8,007** |
+
+The final model was refit on train+val and scored **7,083.71** MSE on the untouched test set.
+
 ## Running the notebooks
 
 Each notebook reads data from `../data` (now preferring the `preprocessed/` subfolder) and imports models by path, so run it from its own folder inside a full clone of the repo. On Colab, run this first (change the folder name to match):
@@ -371,7 +393,8 @@ Colab may need `!pip install -U numpy` and a runtime restart, because the code n
 | K-Means | [`10 - KMeans/notebook.ipynb`](./10%20-%20KMeans/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/10%20-%20KMeans/notebook.ipynb) |
 | DBSCAN | [`11 - DBSCAN/notebook.ipynb`](./11%20-%20DBSCAN/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/11%20-%20DBSCAN/notebook.ipynb) |
 | GMM | [`12 - GMM/notebook.ipynb`](./12%20-%20GMM/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/12%20-%20GMM/notebook.ipynb) |
-| DemandIQ (regression) | [`Projects/01 - DemandIQ/notebook.ipynb`](./Projects/01%20-%20DemandIQ/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/01%20-%20DemandIQ/notebook.ipynb) |
+| DemandIQ (data preparation) | [`Projects/01 - DemandIQ/data_preparation.ipynb`](./Projects/01%20-%20DemandIQ/data_preparation.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/01%20-%20DemandIQ/data_preparation.ipynb) |
+| DemandIQ (model training) | [`Projects/01 - DemandIQ/model_training.ipynb`](./Projects/01%20-%20DemandIQ/model_training.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/01%20-%20DemandIQ/model_training.ipynb) |
 | RetainIQ (classification) | [`Projects/02 - RetainIQ/notebook.ipynb`](./Projects/02%20-%20RetainIQ/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/02%20-%20RetainIQ/notebook.ipynb) |
 | SegmentIQ (clustering) | [`Projects/03 - SegmentIQ/notebook.ipynb`](./Projects/03%20-%20SegmentIQ/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/03%20-%20SegmentIQ/notebook.ipynb) |
 
@@ -424,6 +447,17 @@ ML-from-Scratch/
 ├── 12 - GMM/
 │   ├── my_gmm.py
 │   └── notebook.ipynb
+├── Projects/
+│   ├── 01 - DemandIQ/
+│   │   ├── data_preparation.ipynb
+│   │   ├── model_training.ipynb
+│   │   └── data/
+│   │       ├── raw/               # day.csv, hour.csv
+│   │       └── preprocessed/
+│   ├── 02 - RetainIQ/
+│   │   └── notebook.ipynb
+│   └── 03 - SegmentIQ/
+│       └── notebook.ipynb
 └── data/
     ├── house_prices/
     │   ├── preprocessed/          # full.csv, test.csv, y_full.csv
