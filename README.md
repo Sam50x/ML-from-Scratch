@@ -18,7 +18,7 @@ Core machine learning algorithms implemented from scratch with NumPy and compare
 | 10 | [K-Means](./10%20-%20KMeans)               | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
 | 11 | [DBSCAN](./11%20-%20DBSCAN)                | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
 | 12 | [Gaussian Mixture Model (GMM)](./12%20-%20GMM) | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
-| 13 | Projects                                   | In progress | DemandIQ (regression, done), RetainIQ (classification), SegmentIQ (clustering), each with its own stacked ensemble |
+| 13 | Projects                                   | In progress | DemandIQ (regression, done), ActivityIQ (classification), SegmentIQ (clustering), each with its own stacked ensemble |
 
 All models share one interface: hyperparameters go in the constructor, and `fit(X, y)` / `predict(X)` (or `transform(X)` for PCA) take only the data. The unsupervised models (PCA, K-Means, and DBSCAN) call `fit(X)` without labels.
 
@@ -345,7 +345,7 @@ Both are given the same random initialization style (`init_params='random'` on t
 
 ## Projects
 
-Three end-to-end projects, one per task, each importing models from the folders above by path. [`RetainIQ`](./Projects/02%20-%20RetainIQ) (classification) and [`SegmentIQ`](./Projects/03%20-%20SegmentIQ) (clustering) are started but empty so far.
+Three end-to-end projects, one per task, each importing models from the folders above by path. [`SegmentIQ`](./Projects/03%20-%20SegmentIQ) (clustering) is scaffolded but empty so far.
 
 ### 01 - DemandIQ (regression)
 
@@ -364,6 +364,12 @@ A shared `MultiVariate` wrapper fits one model per target so any regressor from 
 | **Random Forest, tuned further** (`max_depth=3`, `n_estimators=10`, `frac_features=0.4`, `frac_instances=0.4`) | **8,007** |
 
 The final model was refit on train+val and scored **7,083.71** MSE on the untouched test set.
+
+### 02 - ActivityIQ (classification)
+
+[`data_preparation.ipynb`](./Projects/02%20-%20ActivityIQ/data_preparation.ipynb) · [`model_training.ipynb`](./Projects/02%20-%20ActivityIQ/model_training.ipynb)
+
+Human activity recognition from phone accelerometer and gyroscope signals ([UCI HAR Dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)), classifying 6 activities (walking, walking upstairs/downstairs, sitting, standing, laying) from 561 pre-extracted, pre-normalized features. Data preparation is done: this repo's own `PCA` reduces the 561 features to 66 components (95% of the variance) or 115 (98%), both saved for model training, which hasn't started yet.
 
 ## Running the notebooks
 
@@ -395,8 +401,10 @@ Colab may need `!pip install -U numpy` and a runtime restart, because the code n
 | GMM | [`12 - GMM/notebook.ipynb`](./12%20-%20GMM/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/12%20-%20GMM/notebook.ipynb) |
 | DemandIQ (data preparation) | [`Projects/01 - DemandIQ/data_preparation.ipynb`](./Projects/01%20-%20DemandIQ/data_preparation.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/01%20-%20DemandIQ/data_preparation.ipynb) |
 | DemandIQ (model training) | [`Projects/01 - DemandIQ/model_training.ipynb`](./Projects/01%20-%20DemandIQ/model_training.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/01%20-%20DemandIQ/model_training.ipynb) |
-| RetainIQ (classification) | [`Projects/02 - RetainIQ/notebook.ipynb`](./Projects/02%20-%20RetainIQ/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/02%20-%20RetainIQ/notebook.ipynb) |
-| SegmentIQ (clustering) | [`Projects/03 - SegmentIQ/notebook.ipynb`](./Projects/03%20-%20SegmentIQ/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/03%20-%20SegmentIQ/notebook.ipynb) |
+| ActivityIQ (data preparation) | [`Projects/02 - ActivityIQ/data_preparation.ipynb`](./Projects/02%20-%20ActivityIQ/data_preparation.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/02%20-%20ActivityIQ/data_preparation.ipynb) |
+| ActivityIQ (model training) | [`Projects/02 - ActivityIQ/model_training.ipynb`](./Projects/02%20-%20ActivityIQ/model_training.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/02%20-%20ActivityIQ/model_training.ipynb) |
+| SegmentIQ (data preparation) | [`Projects/03 - SegmentIQ/data_preparation.ipynb`](./Projects/03%20-%20SegmentIQ/data_preparation.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/03%20-%20SegmentIQ/data_preparation.ipynb) |
+| SegmentIQ (model training) | [`Projects/03 - SegmentIQ/model_training.ipynb`](./Projects/03%20-%20SegmentIQ/model_training.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/03%20-%20SegmentIQ/model_training.ipynb) |
 
 ## Repo structure
 
@@ -454,10 +462,15 @@ ML-from-Scratch/
 │   │   └── data/
 │   │       ├── raw/               # day.csv, hour.csv
 │   │       └── preprocessed/
-│   ├── 02 - RetainIQ/
-│   │   └── notebook.ipynb
+│   ├── 02 - ActivityIQ/
+│   │   ├── data_preparation.ipynb
+│   │   ├── model_training.ipynb
+│   │   └── data/
+│   │       ├── raw/               # UCI HAR Dataset (signals, train/test splits)
+│   │       └── preprocessed/      # PCA-reduced features (95%/98% variance)
 │   └── 03 - SegmentIQ/
-│       └── notebook.ipynb
+│       ├── data_preparation.ipynb
+│       └── model_training.ipynb
 └── data/
     ├── house_prices/
     │   ├── preprocessed/          # full.csv, test.csv, y_full.csv
