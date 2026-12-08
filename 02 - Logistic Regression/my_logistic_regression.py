@@ -15,6 +15,9 @@ class Logistic_Regression:
     def fit(self, X, y):
         np.random.seed(self.random_state)
 
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y, dtype=float)
+
         p = X.shape[1]
 
         w = np.random.randn(p)
