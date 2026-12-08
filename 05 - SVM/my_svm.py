@@ -33,6 +33,16 @@ class SVM:
 
         self.is_fitted = True
 
+    def predict_proba(self, X):
+        if not self.is_fitted:
+            raise ValueError('Model is not fitted')
+
+        f_x = X @ self.weights_.T + self.bias_
+
+        proba_positive = 1 / (1 + np.exp(-f_x))
+
+        return proba_positive
+
     def predict(self, X):
         if not self.is_fitted:
             raise ValueError('Model is not fitted')

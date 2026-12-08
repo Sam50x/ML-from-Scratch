@@ -44,7 +44,7 @@ class Logistic_Regression:
         linear = X @ self.weights_.T + self.bias_
         proba = 1 / (1 + np.exp(-linear))
 
-        return proba
+        return proba.values
 
     def predict(self, X):
         if not self.is_fitted:

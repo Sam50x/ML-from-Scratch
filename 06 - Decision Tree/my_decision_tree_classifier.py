@@ -43,6 +43,25 @@ class Decision_Tree_Classifier:
 
         return y_pred
 
+    def predict_proba(self, X):
+        if not self.is_fitted:
+            raise ValueError('Model is not fitted')
+
+        y_pred = np.array([], dtype='int')
+
+        for _, x in X.iterrows():
+            current_node = self.root
+
+            while current_node.true_node:
+                if x[current_node.split_feature_name] <= current_node.split_feature_value:
+                    current_node = current_node.true_node
+                else:
+                    current_node = current_node.false_node
+
+            y_pred = np.append(y_pred, current_node.proba)
+
+        return y_pred
+
     def __calculate_impurity(self, y_node):
         class_counts = np.unique_counts(y_node)
         class_probas = (class_counts.counts / len(y_node))
@@ -136,6 +155,7 @@ class Node:
         class_counts = np.unique_counts(y_node)
         max_count = np.argmax(class_counts.counts)
         self.prediction = class_counts.values[max_count]
+        self.proba = np.mean(y_node == 1)
 
         self.impurity = impurity
 
