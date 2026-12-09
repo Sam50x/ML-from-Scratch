@@ -18,7 +18,7 @@ Core machine learning algorithms implemented from scratch with NumPy and compare
 | 10 | [K-Means](./10%20-%20KMeans)               | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
 | 11 | [DBSCAN](./11%20-%20DBSCAN)                | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
 | 12 | [Gaussian Mixture Model (GMM)](./12%20-%20GMM) | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
-| 13 | Projects                                   | In progress | DemandIQ (regression, done), ActivityIQ (classification), SegmentIQ (clustering), each with its own stacked ensemble |
+| 13 | Projects                                   | In progress | DemandIQ (regression, done), ActivityIQ (classification, done), SegmentIQ (clustering), each with its own stacked ensemble |
 
 All models share one interface: hyperparameters go in the constructor, and `fit(X, y)` / `predict(X)` (or `transform(X)` for PCA) take only the data. The unsupervised models (PCA, K-Means, and DBSCAN) call `fit(X)` without labels.
 
@@ -369,7 +369,19 @@ The final model was refit on train+val and scored **7,083.71** MSE on the untouc
 
 [`data_preparation.ipynb`](./Projects/02%20-%20ActivityIQ/data_preparation.ipynb) · [`model_training.ipynb`](./Projects/02%20-%20ActivityIQ/model_training.ipynb)
 
-Human activity recognition from phone accelerometer and gyroscope signals ([UCI HAR Dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)), classifying 6 activities (walking, walking upstairs/downstairs, sitting, standing, laying) from 561 pre-extracted, pre-normalized features. Data preparation is done: this repo's own `PCA` reduces the 561 features to 66 components (95% of the variance) or 115 (98%), both saved for model training, which hasn't started yet.
+Human activity recognition from phone accelerometer and gyroscope signals ([UCI HAR Dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)), classifying 6 activities (walking, walking upstairs/downstairs, sitting, standing, laying) from 561 pre-extracted, pre-normalized features, reduced to 66 components (95% of the variance) with this repo's own `PCA`.
+
+A generic `OvR` wrapper turns any binary classifier from this repo into a 6-class one, fitting one instance per class on a randomly under-sampled version of the data (traded a bit of precision for a lot less compute). Five models were compared this way on validation, before tuning:
+
+| Model | Accuracy | Precision (macro) | Recall (macro) |
+|-------|----------|--------------------|------------------|
+| Logistic Regression | 0.9273 | 0.9287 | 0.9296 |
+| SVM (gradient descent) | 0.8987 | 0.8998 | 0.9007 |
+| Random Forest | 0.8273 | 0.8339 | 0.8259 |
+| Decision Tree | 0.6343 | 0.6412 | 0.6435 |
+| Gradient Boosting | 0.5874 | 0.6016 | 0.5880 |
+
+Logistic regression won clearly and was tuned further (`epochs=5000`); refit on the full training set, it scored **0.9430** accuracy, **0.9439** precision, and **0.9420** recall on the untouched test set.
 
 ## Running the notebooks
 
