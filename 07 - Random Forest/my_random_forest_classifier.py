@@ -51,3 +51,27 @@ class Random_Forest_Classifier:
             y_pred = np.append(y_pred, final_pred)
 
         return y_pred
+
+    def predict_proba(self, X):
+        if not self.is_fitted:
+            raise ValueError('Model is not fitted')
+
+        probas = []
+
+        for estimator in self.estimators:
+            estimator_probas = estimator.predict_proba(X)
+
+            probas.append(estimator_probas)
+
+        probas = np.vstack(probas)
+
+        y_proba = np.array([], dtype='float')
+
+        for i in range(len(X)):
+            votes = probas[:, i]
+
+            final_proba = np.sum(votes) / self.n_estimators
+
+            y_proba = np.append(y_proba, final_proba)
+
+        return y_proba
