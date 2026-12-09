@@ -52,6 +52,20 @@ class Gradient_Boosting_Classifier:
 
         return y_pred
 
+    def predict_proba(self, X):
+        if not self.is_fitted:
+            raise ValueError('Model is not fitted')
+
+        y_raw = np.array([self.initial_leaf] * X.shape[0])
+
+        for estimator in self.estimators:
+            estimator_pred = estimator.predict(X)
+            y_raw += self.learning_rate * estimator_pred
+
+        y_proba = self.__calculate_proba(y_raw)
+
+        return y_proba
+
     def __calculate_proba(self, y):
         proba = np.exp(y) / (1 + np.exp(y))
         return proba
