@@ -18,7 +18,6 @@ Core machine learning algorithms implemented from scratch with NumPy and compare
 | 10 | [K-Means](./10%20-%20KMeans)               | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
 | 11 | [DBSCAN](./11%20-%20DBSCAN)                | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
 | 12 | [Gaussian Mixture Model (GMM)](./12%20-%20GMM) | Done    | Synthetic data, [K-Means Clustering - XM](https://www.kaggle.com/competitions/k-means-clustering-xm) |
-| 13 | Projects                                   | In progress | DemandIQ (regression, done), ActivityIQ (classification, done), SegmentIQ (clustering), each with its own stacked ensemble |
 
 All models share one interface: hyperparameters go in the constructor, and `fit(X, y)` / `predict(X)` (or `transform(X)` for PCA) take only the data. The unsupervised models (PCA, K-Means, and DBSCAN) call `fit(X)` without labels.
 
@@ -343,46 +342,6 @@ labels = model.fit_predict(X)
 
 Both are given the same random initialization style (`init_params='random'` on the scikit-learn side) rather than scikit-learn's usual k-means-seeded start, so this is a fair comparison of the EM updates themselves, and mine comes out ahead on both metrics. With that initialization, neither implementation reliably finds the true clusters on arbitrary data: across 20 synthetic datasets, mine recovered the true clusters 8 times and scikit-learn 9, so a few reruns with different `random_state` values are worth trying before trusting a single fit.
 
-## Projects
-
-Three end-to-end projects, one per task, each importing models from the folders above by path. [`SegmentIQ`](./Projects/03%20-%20SegmentIQ) (clustering) is scaffolded but empty so far.
-
-### 01 - DemandIQ (regression)
-
-[`data_preparation.ipynb`](./Projects/01%20-%20DemandIQ/data_preparation.ipynb) · [`model_training.ipynb`](./Projects/01%20-%20DemandIQ/model_training.ipynb)
-
-Hourly bike-share demand ([UCI Bike Sharing Dataset](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset)), modeled as two separate autoregressive targets, `casual` and `registered` riders, since they follow different weekly patterns and `cnt = casual + registered` always holds. Missing hours are filled, lag features (1-48 hours) are added and scaled, and categorical columns are one-hot encoded. A chronological 70/18/12 train/val/test split is used throughout, with `TimeSeriesSplit` for cross-validation during grid search.
-
-A shared `MultiVariate` wrapper fits one model per target so any regressor from this repo can be dropped in and compared the same way. Linear regression, the decision tree, the random forest, and gradient boosting were all grid-searched; the best decision tree depth combined with more estimators in the random forest beat everything else:
-
-| Model | Validation MSE |
-|-------|-----------------|
-| Linear Regression (gradient descent, grid-searched) | 1,034,657 |
-| Random Forest (grid search best) | 16,423 |
-| Gradient Boosting (grid search best) | 27,897 |
-| Decision Tree (grid search best, `max_depth=3`) | 14,425 |
-| **Random Forest, tuned further** (`max_depth=3`, `n_estimators=10`, `frac_features=0.4`, `frac_instances=0.4`) | **8,007** |
-
-The final model was refit on train+val and scored **7,083.71** MSE on the untouched test set.
-
-### 02 - ActivityIQ (classification)
-
-[`data_preparation.ipynb`](./Projects/02%20-%20ActivityIQ/data_preparation.ipynb) · [`model_training.ipynb`](./Projects/02%20-%20ActivityIQ/model_training.ipynb)
-
-Human activity recognition from phone accelerometer and gyroscope signals ([UCI HAR Dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)), classifying 6 activities (walking, walking upstairs/downstairs, sitting, standing, laying) from 561 pre-extracted, pre-normalized features, reduced to 66 components (95% of the variance) with this repo's own `PCA`.
-
-A generic `OvR` wrapper turns any binary classifier from this repo into a 6-class one, fitting one instance per class on a randomly under-sampled version of the data (traded a bit of precision for a lot less compute). Five models were compared this way on validation, before tuning:
-
-| Model | Accuracy | Precision (macro) | Recall (macro) |
-|-------|----------|--------------------|------------------|
-| Logistic Regression | 0.9273 | 0.9287 | 0.9296 |
-| SVM (gradient descent) | 0.8987 | 0.8998 | 0.9007 |
-| Random Forest | 0.8273 | 0.8339 | 0.8259 |
-| Decision Tree | 0.6343 | 0.6412 | 0.6435 |
-| Gradient Boosting | 0.5874 | 0.6016 | 0.5880 |
-
-Logistic regression won clearly and was tuned further (`epochs=5000`); refit on the full training set, it scored **0.9430** accuracy, **0.9439** precision, and **0.9420** recall on the untouched test set.
-
 ## Running the notebooks
 
 Each notebook reads data from `../data` (now preferring the `preprocessed/` subfolder) and imports models by path, so run it from its own folder inside a full clone of the repo. On Colab, run this first (change the folder name to match):
@@ -411,12 +370,6 @@ Colab may need `!pip install -U numpy` and a runtime restart, because the code n
 | K-Means | [`10 - KMeans/notebook.ipynb`](./10%20-%20KMeans/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/10%20-%20KMeans/notebook.ipynb) |
 | DBSCAN | [`11 - DBSCAN/notebook.ipynb`](./11%20-%20DBSCAN/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/11%20-%20DBSCAN/notebook.ipynb) |
 | GMM | [`12 - GMM/notebook.ipynb`](./12%20-%20GMM/notebook.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/12%20-%20GMM/notebook.ipynb) |
-| DemandIQ (data preparation) | [`Projects/01 - DemandIQ/data_preparation.ipynb`](./Projects/01%20-%20DemandIQ/data_preparation.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/01%20-%20DemandIQ/data_preparation.ipynb) |
-| DemandIQ (model training) | [`Projects/01 - DemandIQ/model_training.ipynb`](./Projects/01%20-%20DemandIQ/model_training.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/01%20-%20DemandIQ/model_training.ipynb) |
-| ActivityIQ (data preparation) | [`Projects/02 - ActivityIQ/data_preparation.ipynb`](./Projects/02%20-%20ActivityIQ/data_preparation.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/02%20-%20ActivityIQ/data_preparation.ipynb) |
-| ActivityIQ (model training) | [`Projects/02 - ActivityIQ/model_training.ipynb`](./Projects/02%20-%20ActivityIQ/model_training.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/02%20-%20ActivityIQ/model_training.ipynb) |
-| SegmentIQ (data preparation) | [`Projects/03 - SegmentIQ/data_preparation.ipynb`](./Projects/03%20-%20SegmentIQ/data_preparation.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/03%20-%20SegmentIQ/data_preparation.ipynb) |
-| SegmentIQ (model training) | [`Projects/03 - SegmentIQ/model_training.ipynb`](./Projects/03%20-%20SegmentIQ/model_training.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Sam50x/ML-from-Scratch/blob/main/Projects/03%20-%20SegmentIQ/model_training.ipynb) |
 
 ## Repo structure
 
@@ -467,22 +420,6 @@ ML-from-Scratch/
 ├── 12 - GMM/
 │   ├── my_gmm.py
 │   └── notebook.ipynb
-├── Projects/
-│   ├── 01 - DemandIQ/
-│   │   ├── data_preparation.ipynb
-│   │   ├── model_training.ipynb
-│   │   └── data/
-│   │       ├── raw/               # day.csv, hour.csv
-│   │       └── preprocessed/
-│   ├── 02 - ActivityIQ/
-│   │   ├── data_preparation.ipynb
-│   │   ├── model_training.ipynb
-│   │   └── data/
-│   │       ├── raw/               # UCI HAR Dataset (signals, train/test splits)
-│   │       └── preprocessed/      # PCA-reduced features (95%/98% variance)
-│   └── 03 - SegmentIQ/
-│       ├── data_preparation.ipynb
-│       └── model_training.ipynb
 └── data/
     ├── house_prices/
     │   ├── preprocessed/          # full.csv, test.csv, y_full.csv
